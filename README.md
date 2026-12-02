@@ -1,32 +1,40 @@
 # lab_arm_task_workspace
 
-A modular ROS 2 workspace for structured robotic task execution, RViz-based scene visualization, and Python-side task control.
+A modular ROS 2 robotics workspace for task execution, scene visualization, and Python-controlled orchestration.
 
-This workspace is organized around a clean separation of concerns:
+This workspace is organized as a reusable foundation for robotics applications that need:
 
-- `lab_arm_task_3d`: the C++ task framework, RViz visualization, URDF, and launch files.
-- `lab_arm_task_py`: the Python `rclpy` control client.
+- structured task sequencing,
+- robot kinematics and motion generation,
+- RViz-based scene and state visualization,
+- C++/Python interoperability through ROS 2.
 
-The project is designed as a reusable foundation for future robotic task workflows, including motion sequencing, scene modeling, task orchestration, and higher-level automation logic.
+The current implementation provides a compact but extensible framework for robot task workflows. It is designed to be readable, testable, and easy to adapt to different application scenes, rather than being tied to one fixed scenario.
 
-## Demo
+## Why this project exists
 
-![Demo](docs/assets/demo2.gif)
+Many robotics projects start as single-purpose prototypes and gradually become hard to extend.  
+This workspace was built with a different goal: to keep the core task logic, visualization logic, and control interface separated from the beginning.
 
-The animation above shows the workspace running in RViz with the task pipeline, scene elements, and robot motion visualized end to end.
+That makes it easier to:
 
-## System Overview
+- reuse motion and planning code in new scenes,
+- replace or extend the visualization layer independently,
+- add Python-side orchestration without rewriting the C++ core,
+- keep the project maintainable as the task logic grows more complex.
 
-This workspace follows a layered design:
+## Core design
 
-- **Task core**: motion planning, kinematic computation, scene construction, and trajectory generation.
+The workspace follows a layered architecture:
+
+- **Task core**: scene modeling, kinematics, task sequencing, and trajectory generation.
 - **ROS 2 integration**: publishers, parameters, launch files, and runtime orchestration.
 - **Visualization layer**: RViz markers, robot model rendering, path display, and scene elements.
-- **Python control layer**: lightweight `rclpy` client for status query and task control.
+- **Python control layer**: `rclpy` client for lightweight status query and task control.
 
-This structure keeps the algorithmic logic reusable while allowing visualization and control interfaces to evolve independently.
+This separation keeps the computational core reusable while allowing the visualization and control interfaces to evolve independently.
 
-## Package Structure
+## Package structure
 
 ### `lab_arm_task_3d`
 C++ implementation of the task framework, including:
@@ -43,6 +51,20 @@ Python control client built on `rclpy`, intended for:
 - task status inspection,
 - higher-level task interaction,
 - future Python-based orchestration and automation.
+
+## Highlights
+
+- **Reusable C++ core** for robot motion and task execution.
+- **ROS 2-native architecture** with clear separation between computation and visualization.
+- **Python entry point** for lightweight integration with automation scripts or higher-level agents.
+- **RViz-first observability** for debugging, validation, and demonstration.
+- **Extensive inline comments** aimed at helping developers understand both the code structure and the underlying robotics concepts.
+
+## Demo
+
+![Demo](docs/assets/demo2.gif)
+
+The animation above shows the workspace running in RViz with the task pipeline, scene elements, and robot motion visualized end to end.
 
 ## Build
 
@@ -71,9 +93,20 @@ ros2 run lab_arm_task_py task_client status
 
 ## Notes
 
-- The workspace is intended to serve as a reusable robotics foundation rather than a single-purpose demo.
+- The workspace is intended as a reusable robotics foundation rather than a one-off demo.
 - The codebase keeps the computational core, visualization layer, and Python client separated for easier extension.
 - Existing inline comments are preserved to support code reading and onboarding.
+
+## Repository scope
+
+This repository focuses on a practical robotics workflow stack that combines:
+
+- C++ system design,
+- ROS 2 task orchestration,
+- URDF and RViz scene modeling,
+- Python-based control access.
+
+That combination makes it useful as a portfolio project for robotics software development, ROS 2 integration, and structured engineering practice.
 
 ## Compile
 
@@ -143,4 +176,17 @@ xenon@xenon-CFSV2-1:~/ros2_ws$ ros2 launch lab_arm_task_3d bringup.launch.py
 [rviz2-3] [INFO] [1796182004.235517923] [rviz2]: Stereo is NOT SUPPORTED
 ```
 
-如果你愿意，我下一步可以继续给你补一版更像正式开源项目的内容：一份更强的 `README` 首页文案、一份 `docs/architecture.md`、以及一份更适合 GitHub 的项目简介和标签。
+## Portfolio angle
+
+This workspace can present well in a job search because it demonstrates:
+
+- C++ software structure and modular design,
+- ROS 2 application development,
+- robot kinematics and trajectory generation,
+- RViz/URDF-based system visualization,
+- Python and C++ integration in one robotics stack,
+- maintainable code organization with documentation and comments.
+
+## License
+
+See the `LICENSE` file for details.
