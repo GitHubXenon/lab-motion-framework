@@ -11,7 +11,7 @@ The project is designed as a reusable foundation for future robotic task workflo
 
 ## Demo
 
-![Demo](docs/assets/demo.gif)
+![Demo](https://github.com/GitHubXenon/ros2_ws/raw/main/src/lab_arm_task_3d/docs/assets/demo.gif)
 
 The animation above shows the workspace running in RViz with the task pipeline, scene elements, and robot motion visualized end to end.
 
