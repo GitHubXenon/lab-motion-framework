@@ -1,97 +1,169 @@
-# lab_arm_task_workspace
+# Lab Motion Framework
 
-This workspace contains two ROS 2 packages:
+A modular ROS 2 framework for robot motion planning, task execution, visualization, and Python orchestration.
 
-- `lab_arm_task_3d`: the C++ task framework, RViz visualization, URDF, and launch files.
-- `lab_arm_task_py`: the Python `rclpy` control client.
+<p align="center">
+  <img src="docs/assets/overview.gif" alt="Lab Motion Framework overview" width="960">
+</p>
 
-Build both packages with:
+## Overview
+
+**Lab Motion Framework** is a reusable ROS 2 foundation for structured robot motion workflows.
+
+It is designed around a clean separation of concerns:
+
+- **Core motion logic** for kinematics, scene construction, and trajectory generation
+- **ROS 2 runtime layer** for parameters, publishers, timers, and execution
+- **Visualization layer** for RViz scene rendering and motion playback
+- **Python control layer** for high-level orchestration and automation
+
+The project is intended to serve as a practical base for future work in:
+
+- robot motion planning,
+- autonomous task sequencing,
+- workspace-aware navigation,
+- reusable motion primitives,
+- Python-driven robot supervision,
+- and modular robot software engineering.
+
+## Key Capabilities
+
+- Modular robot motion framework built on ROS 2 Humble
+- Structured task planning and trajectory generation
+- 3D robot model visualization in RViz
+- Scene markers for workspaces, targets, and task states
+- Python interface for high-level task control
+- Clean separation between algorithmic logic and visualization logic
+- Designed for extension into more advanced autonomous robot workflows
+
+## Package Structure
+
+The repository is organized as a ROS 2 workspace with two primary packages:
+
+### `lab_arm_task_3d`
+C++ implementation of the core motion framework.
+
+Responsibilities include:
+
+- robot kinematics,
+- task planning,
+- trajectory synthesis,
+- ROS 2 integration,
+- RViz visualization publishing,
+- and runtime execution.
+
+### `lab_arm_task_py`
+Python interface for high-level control.
+
+Responsibilities include:
+
+- task triggering,
+- status querying,
+- repeated execution control,
+- and future orchestration workflows.
+
+## Repository Layout
+
+```text
+lab-motion-framework/
+├── README.md
+├── .gitignore
+└── src/
+    ├── lab_arm_task_3d/
+    │   ├── CMakeLists.txt
+    │   ├── package.xml
+    │   ├── include/
+    │   ├── src/
+    │   ├── launch/
+    │   ├── urdf/
+    │   ├── rviz/
+    │   ├── tests/
+    │   ├── scripts/
+    │   └── docs/
+    └── lab_arm_task_py/
+        ├── package.xml
+        ├── setup.py
+        ├── setup.cfg
+        ├── resource/
+        └── lab_arm_task_py/
+```
+
+## Requirements
+
+- Ubuntu 22.04
+- ROS 2 Humble
+- C++14 compatible compiler
+- Python 3
+- `colcon`
+- `rosdep`
+
+## Build
 
 ```bash
-cd ~/ros2_ws
+cd ~/lab-motion-framework
 source /opt/ros/humble/setup.bash
-colcon build --symlink-install --packages-select lab_arm_task_3d lab_arm_task_py
+
+rosdep install --from-paths src --ignore-src -r -y
+colcon build --symlink-install
 source install/setup.bash
 ```
 
-Run the task framework with:
+## Launch
 
 ```bash
 ros2 launch lab_arm_task_3d bringup.launch.py
 ```
 
-Use the Python client with:
+## Python Interface
+
+The Python package provides a lightweight control entry point for task-level orchestration.
+
+Example usage:
 
 ```bash
 ros2 run lab_arm_task_py task_client status
+ros2 run lab_arm_task_py task_client start
+ros2 run lab_arm_task_py task_client stop
+ros2 run lab_arm_task_py task_client replan
+ros2 run lab_arm_task_py task_client repeat true
 ```
 
-# Compile
+## Demo Media
+
+Place the project GIF here:
+
+```text
+docs/assets/overview.gif
+```
+
+A short animation of the robot, workspace, and task execution loop helps the repository feel immediately understandable to new visitors.
+
+## Development Notes
+
+This repository is structured as a framework rather than a one-off demo.
+
+The long-term goal is to reuse the same core abstractions for:
+
+- advanced robot motion search,
+- workspace planning,
+- collision-aware task execution,
+- multi-stage robot workflows,
+- and future Python-driven agent integration.
+
+## Checks
+
+The repository includes local validation scripts for package structure and planner sanity checks.
+
+Recommended before publishing changes:
 
 ```bash
-xenon@xenon-CFSV2-1:~$ cd ~/ros2_ws
-
-find . -maxdepth 5 -name package.xml -print
-./src/lab_arm_task_py/package.xml
-./src/lab_arm_task_3d/package.xml
-./install/lab_arm_demo_3d/share/lab_arm_demo_3d/package.xml
-xenon@xenon-CFSV2-1:~/ros2_ws$ cd ~/ros2_ws
-
-ls src/lab_arm_task_3d
-ls src/lab_arm_task_py
-CHECK_REPORT.md  docs     launch   package.xml  rviz     src    urdf
-CMakeLists.txt   include  LICENSE  README.md    scripts  tests
-lab_arm_task_py  package.xml  resource  setup.cfg  setup.py
-xenon@xenon-CFSV2-1:~/ros2_ws$ cd ~/ros2_ws
-
-unset AMENT_PREFIX_PATH CMAKE_PREFIX_PATH COLCON_PREFIX_PATH
-
-source /opt/ros/humble/setup.bash
-xenon@xenon-CFSV2-1:~/ros2_ws$ rosdep install \
-  --from-paths src/lab_arm_task_3d src/lab_arm_task_py \
-  --ignore-src -r -y
-ERROR: the following packages/stacks could not have their rosdep keys resolved
-to system dependencies:
-lab_arm_task_py: Cannot locate rosdep definition for [ament_python]
-Continuing to install resolvable dependencies...
-#All required rosdeps installed successfully
-xenon@xenon-CFSV2-1:~/ros2_ws$ colcon list
-lab_arm_task_3d	src/lab_arm_task_3d	(ros.ament_cmake)
-lab_arm_task_py	src/lab_arm_task_py	(ros.ament_python)
-xenon@xenon-CFSV2-1:~/ros2_ws$ cd ~/ros2_ws
-
-colcon build --symlink-install \
-  --packages-select lab_arm_task_3d lab_arm_task_py
-Starting >>> lab_arm_task_3d
-Finished <<< lab_arm_task_3d [8.85s]                     
-Starting >>> lab_arm_task_py
-Finished <<< lab_arm_task_py [0.77s]          
-
-Summary: 2 packages finished [9.78s]
-xenon@xenon-CFSV2-1:~/ros2_ws$ source install/setup.bash
-xenon@xenon-CFSV2-1:~/ros2_ws$ ros2 pkg list | grep lab_arm_task
-lab_arm_task_3d
-lab_arm_task_py
-xenon@xenon-CFSV2-1:~/ros2_ws$ ros2 launch lab_arm_task_3d bringup.launch.py
-[INFO] [launch]: All log files can be found below /home/xenon/.ros/log/2026-12-02-12-26-43-936796-xenon-CFSV2-1-4645
-[INFO] [launch]: Default logging verbosity is set to INFO
-[INFO] [robot_state_publisher-1]: process started with pid [4646]
-[INFO] [lab_arm_task_3d_node-2]: process started with pid [4648]
-[INFO] [rviz2-3]: process started with pid [4650]
-[lab_arm_task_3d_node-2] [INFO] [1796182004.009201510] [lab_arm_task_3d_node]: Robot: L1=0.340 m, L2=0.260 m, shoulder_origin_z=0.420 m, home=(0.000, -0.700, 1.500) rad
-[lab_arm_task_3d_node-2] [INFO] [1796182004.009277906] [lab_arm_task_3d_node]: Table center=(0.380, 0.000, 0.240), size=(0.380, 0.340, 0.040) m
-[lab_arm_task_3d_node-2] [INFO] [1796182004.011985812] [lab_arm_task_3d_node]: Planning OK: 36/36 stage targets, 973 joint samples.
-[lab_arm_task_3d_node-2] [INFO] [1796182004.012100250] [lab_arm_task_3d_node]: Task initialized: path samples=973, stage targets=36, repeat=true, period=50.0 ms
-[robot_state_publisher-1] [INFO] [1796182004.014674462] [robot_state_publisher]: got segment base_link
-[robot_state_publisher-1] [INFO] [1796182004.014739543] [robot_state_publisher]: got segment ee_link
-[robot_state_publisher-1] [INFO] [1796182004.014744797] [robot_state_publisher]: got segment forearm
-[robot_state_publisher-1] [INFO] [1796182004.014748089] [robot_state_publisher]: got segment upper_arm
-[robot_state_publisher-1] [INFO] [1796182004.014751008] [robot_state_publisher]: got segment world
-[robot_state_publisher-1] [INFO] [1796182004.014754019] [robot_state_publisher]: got segment yaw_link
-[rviz2-3] Warning: Ignoring XDG_SESSION_TYPE=wayland on Gnome. Use QT_QPA_PLATFORM=wayland to run on Wayland anyway.
-[rviz2-3] [INFO] [1796182004.220244457] [rviz2]: Stereo is NOT SUPPORTED
-[rviz2-3] [INFO] [1796182004.220378980] [rviz2]: OpenGl version: 4.6 (GLSL 4.6)
-[rviz2-3] [INFO] [1796182004.235517923] [rviz2]: Stereo is NOT SUPPORTED
+bash src/lab_arm_task_3d/scripts/run_local_checks.sh
 ```
 
+## License
 
+See the package-level license files for details.
+
+## Acknowledgments
+
+This project was designed as a modular learning and research foundation for robot motion software.
