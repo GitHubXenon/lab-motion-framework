@@ -1,0 +1,108 @@
+<?xml version="1.0"?>
+<!--
+  三自由度教学机械臂 URDF。
+
+  坐标约定：
+    world X：机械臂朝实验台前方；
+    world Y：实验台侧向（烧杯支架在 +Y 一侧）；
+    world Z：竖直向上。
+
+  三个关节：
+    base_yaw_joint：绕 +Z 转动；
+    shoulder_joint：绕 +Y 转动；
+    elbow_joint：绕 +Y 转动。
+
+  因为肩/肘轴是 +Y，按右手定则，正角度会让局部 +X 连杆方向朝 -Z 转（向下）。
+  task_planner.cpp 的 FK/IK 已严格按这个符号约定编写。
+-->
+<robot name="lab_arm_task_3d">
+  <link name="world"/>
+
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 0.08" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.06" length="0.16"/>
+      </geometry>
+      <material name="base_gray">
+        <color rgba="0.28 0.28 0.30 1.0"/>
+      </material>
+    </visual>
+  </link>
+
+  <joint name="world_joint" type="fixed">
+    <parent link="world"/>
+    <child link="base_link"/>
+    <!-- base_link 底面放在工作平面 z=0.26 m，与主实验台顶面同高。 -->
+    <origin xyz="0 0 0.26" rpy="0 0 0"/>
+  </joint>
+
+  <link name="yaw_link"/>
+  <joint name="base_yaw_joint" type="revolute">
+    <parent link="base_link"/>
+    <child link="yaw_link"/>
+    <origin xyz="0 0 0.16" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.14159" upper="3.14159" effort="20" velocity="2.0"/>
+  </joint>
+
+  <link name="upper_arm">
+    <visual>
+      <!-- 关键：盒子的长边直接沿 Link 的局部 +X 轴，不要再旋转 90 度。 -->
+      <origin xyz="0.17 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.34 0.05 0.05"/>
+      </geometry>
+      <material name="arm_blue">
+        <color rgba="0.18 0.42 0.80 1.0"/>
+      </material>
+    </visual>
+  </link>
+
+  <joint name="shoulder_joint" type="revolute">
+    <parent link="yaw_link"/>
+    <child link="upper_arm"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.35" upper="2.35" effort="20" velocity="2.0"/>
+  </joint>
+
+  <link name="forearm">
+    <visual>
+      <!-- 前臂长边同样沿它自己的局部 +X 轴，与 FK 的 L2 方向一致。 -->
+      <origin xyz="0.13 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.26 0.045 0.045"/>
+      </geometry>
+      <material name="arm_green">
+        <color rgba="0.18 0.68 0.40 1.0"/>
+      </material>
+    </visual>
+  </link>
+
+  <joint name="elbow_joint" type="revolute">
+    <parent link="upper_arm"/>
+    <child link="forearm"/>
+    <origin xyz="0.34 0 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.35" upper="2.35" effort="20" velocity="2.0"/>
+  </joint>
+
+  <link name="ee_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <sphere radius="0.025"/>
+      </geometry>
+      <material name="tip_orange">
+        <color rgba="0.95 0.60 0.18 1.0"/>
+      </material>
+    </visual>
+  </link>
+
+  <joint name="ee_fixed_joint" type="fixed">
+    <parent link="forearm"/>
+    <child link="ee_link"/>
+    <origin xyz="0.26 0 0" rpy="0 0 0"/>
+  </joint>
+</robot>

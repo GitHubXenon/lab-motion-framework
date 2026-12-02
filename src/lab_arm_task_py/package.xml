@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>lab_arm_task_py</name>
+  <version>0.1.0</version>
+  <description>Python rclpy interface for the lab_arm_task_3d ROS 2 task framework.</description>
+  <maintainer email="replace-with-your-email@example.com">Project Maintainer</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_python</buildtool_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>std_srvs</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>lab_arm_task_3d</exec_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>
